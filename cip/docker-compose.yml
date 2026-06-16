@@ -1,0 +1,85 @@
+version: '3.8'
+
+services:
+  cip-hermes:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: cip-hermes-v2
+    ports:
+      - "8080:8000"
+    environment:
+      - CIP_HERMES_SYSTEM_NAME=CIP Hermes v2
+      - CIP_HERMES_DEBUG=false
+      - CIP_HERMES_LOG_LEVEL=INFO
+      - CIP_HERMES_MINERVA_V2_ENABLED=true
+      - CIP_HERMES_MINERVA_V2_ENDPOINT=http://minerva:8000
+    volumes:
+      - ./data:/app/data
+      - ./logs:/app/logs
+      - ./models:/app/models
+    depends_on:
+      - minerva
+    networks:
+      - hermes-network
+    restart: unless-stopped
+
+  minerva:
+    image: minerva-v2:latest
+    container_name: minerva-v2
+    ports:
+      - "8000:8000"
+    environment:
+      - MINERVA_DEBUG=false
+      - MINERVA_LOG_LEVEL=INFO
+    volumes:
+      - minerva-data:/app/data
+    networks:
+      - hermes-network
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    container_name: hermes-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    networks:
+      - hermes-network
+    restart: unless-stopped
+
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: hermes-prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml
+      - prometheus-data:/prometheus
+    networks:
+      - hermes-network
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:latest
+    container_name: hermes-grafana
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+    volumes:
+      - grafana-data:/var/lib/grafana
+    networks:
+      - hermes-network
+    restart: unless-stopped
+
+networks:
+  hermes-network:
+    driver: bridge
+
+volumes:
+  minerva-data:
+  redis-data:
+  prometheus-data:
+  grafana-data:

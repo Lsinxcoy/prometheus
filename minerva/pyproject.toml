@@ -1,0 +1,121 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "minerva-memory-v2"
+version = "2.0.0"
+description = "Minerva V2 - Enhanced Agent Memory System with Event-Driven Consolidation"
+readme = "README.md"
+requires-python = ">=3.11"
+license = {text = "MIT"}
+authors = [
+    {name = "Minerva Team", email = "minerva@egonex.ai"}
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = [
+    # Core
+    "msgpack>=1.0.7",
+    "sqlite-vec>=0.1.6",
+    "sqlite-utils>=3.37",
+    "pydantic>=2.7",
+    "pydantic-settings>=2.3",
+    "pyyaml>=6.0",
+    # LLM/Embedding
+    "openai>=1.30",
+    "httpx>=0.27",
+    "tenacity>=8.2",
+    # Vector/ML
+    "numpy>=1.26",
+    "sentence-transformers>=3.0",
+    "onnxruntime>=1.18",
+    # Tree-sitter for code understanding
+    "tree-sitter>=0.21",
+    "tree-sitter-languages>=1.10",
+    "tree-sitter-python>=0.21",
+    "tree-sitter-javascript>=0.20",
+    "tree-sitter-typescript>=0.20",
+    "tree-sitter-rust>=0.20",
+    "tree-sitter-go>=0.20",
+    "tree-sitter-java>=0.20",
+    "tree-sitter-cpp>=0.20",
+    # Graph
+    "networkx>=3.2",
+    # MCP
+    "mcp>=1.0",
+    "anyio>=4.3",
+    # Async/Concurrency
+    "asyncio-mqtt>=0.11",
+    "uvloop>=0.19; sys_platform != 'win32'",
+    # Observability
+    "opentelemetry-api>=1.24",
+    "opentelemetry-sdk>=1.24",
+    "opentelemetry-exporter-otlp>=1.24",
+    "structlog>=24.1",
+    # CLI
+    "typer>=0.12",
+    "rich>=13.7",
+    # Utils
+    "python-dateutil>=2.9",
+    "xxhash>=3.4",
+    "orjson>=3.9",
+    # Events
+    "blinker>=1.7",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.1",
+    "pytest-asyncio>=0.23",
+    "pytest-cov>=4.1",
+    "pytest-benchmark>=4.0",
+    "ruff>=0.4",
+    "mypy>=1.9",
+    "pre-commit>=3.6",
+]
+gpu = [
+    "onnxruntime-gpu>=1.18",
+]
+full = [
+    "minerva-memory-v2[dev,gpu]",
+]
+
+[project.entry-points.console_scripts]
+minerva = "minerva.cli:app"
+minerva-mcp = "minerva.protocols.mcp.server:main"
+minerva-service = "minerva.service:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["minerva*"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+python_files = "test_*.py"
+python_classes = "Test*"
+python_functions = "test_*"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+select = ["E", "F", "I", "N", "W", "UP", "B", "C4", "SIM", "T20"]
+ignore = ["S101", "T201"]
+
+[tool.mypy]
+python_version = "3.11"
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = true
+strict_optional = true
+
+[tool.coverage.run]
+source = ["src/minerva"]
+omit = ["*/tests/*", "*/migrations/*"]

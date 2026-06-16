@@ -1,0 +1,4 @@
+[console_scripts]
+minerva = minerva.cli:app
+minerva-mcp = minerva.protocols.mcp.server:main
+minerva-service = minerva.service:main
